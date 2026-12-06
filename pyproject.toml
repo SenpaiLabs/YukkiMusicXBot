@@ -16,5 +16,5 @@ dependencies = [
     "pymongo~=4.19.0",
     "python-dotenv~=1.2.4",
     "tgcrypto-pyrofork~=1.2.8",
-    "yt-dlp[default]>=2026.11.23",
+    "yt-dlp[default]>=2026.12.6",
 ]
