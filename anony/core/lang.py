@@ -96,6 +96,7 @@ class Language:
                     errors.ChannelInvalid, errors.ChannelPrivate,
                     errors.MessageIdInvalid, errors.MessageNotModified,
                     errors.PeerIdInvalid, errors.UserIsBlocked,
+                    errors.TopicClosed,
                 ):
                     return
                 except (errors.Forbidden, errors.ChatWriteForbidden):
