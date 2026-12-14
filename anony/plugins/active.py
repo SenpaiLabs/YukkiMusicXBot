@@ -4,6 +4,7 @@
 
 
 import io
+from html import escape
 
 from pyrogram import filters, types
 
@@ -25,7 +26,7 @@ async def _activevc(_, m: types.Message):
         return await sent.edit_text(m.lang["vc_empty"])
 
     text = "".join(
-        f"\n{i}. <code>{chat}</code>\n    ➜ {playing.title[:25]}"
+        f"\n{i}. <code>{chat}</code>\n    ➜ {escape(playing.title[:25])}"
         for i, (chat, playing) in enumerate(active, start=1)
     )
 

@@ -4,6 +4,7 @@
 
 
 import re
+from html import escape
 
 from pyrogram import enums, types
 
@@ -103,7 +104,7 @@ class Utilities:
             m.from_user.id,
             m.from_user.mention,
             link,
-            title,
+            escape(title),
             duration,
         )
         await app.send_message(chat_id=app.logger, text=_text)
@@ -125,7 +126,7 @@ class Utilities:
             chat_id=app.logger,
             text=m.lang["log_user"].format(
                 m.from_user.id,
-                f"@{m.from_user.username}",
+                f"@{u}" if (u := m.from_user.username) else "N/A",
                 m.from_user.mention,
             ),
         )

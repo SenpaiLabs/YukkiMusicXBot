@@ -108,7 +108,7 @@ class Inline:
             [
                 self.ikb(text=lang[key] + " ➜", callback_data="settings"),
                 self.ikb(
-                    text=val,
+                    text="✅" if val else "❌",
                     callback_data=f"settings {cb}",
                     style=self.bs.PRIMARY if val else self.bs.DANGER,
                 ),

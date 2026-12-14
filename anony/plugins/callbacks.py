@@ -42,8 +42,6 @@ async def _controls(_, query: types.CallbackQuery):
     if action == "autoplay":
         enable = not await db.get_autoplay(chat_id)
         await db.set_autoplay(chat_id, enable)
-        if not enable:
-            anon.cancel_autoplay(chat_id)
         ap_label = query.lang.get("autoplay_user", "Autoplay")
         with suppress(errors.QueryIdInvalid):
             await query.answer(f"{ap_label}: {'ON' if enable else 'OFF'}")
@@ -91,7 +89,6 @@ async def _controls(_, query: types.CallbackQuery):
 
     elif action == "skip":
         await anon.play_next(chat_id)
-        status = query.lang["skipped"]
         reply = query.lang["play_skipped"].format(user)
 
     elif action == "force":
@@ -116,12 +113,10 @@ async def _controls(_, query: types.CallbackQuery):
     elif action == "replay":
         media.user = user
         await anon.replay(chat_id)
-        status = query.lang["replayed"]
         reply = query.lang["play_replayed"].format(user)
 
     elif action == "stop":
         await anon.stop(chat_id)
-        status = query.lang["stopped"]
         reply = query.lang["play_stopped"].format(user)
 
     try:

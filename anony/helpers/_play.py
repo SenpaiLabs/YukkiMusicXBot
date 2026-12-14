@@ -30,9 +30,7 @@ def checkUB(play):
         if len(queue.get_queue(chat_id)) >= config.QUEUE_LIMIT:
             return await m.reply_text(m.lang["play_queue_full"].format(config.QUEUE_LIMIT))
 
-        force = m.command[0].endswith("force") or (
-            len(m.command) > 1 and "-f" in m.command[1]
-        )
+        force = m.command[0].endswith("force") or m.command[1:2] == ["-f"]
         video = m.command[0][0] == "v" and config.VIDEO_PLAY
         url = utils.get_url(m)
         if url and yt.invalid(url):

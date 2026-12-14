@@ -5,7 +5,7 @@
 
 from functools import wraps
 
-from pyrogram import StopPropagation, enums, types
+from pyrogram import enums, errors, types
 
 from anony import app, db
 
@@ -53,8 +53,8 @@ async def is_admin(chat_id: int, user_id: int) -> bool:
             enums.ChatMemberStatus.ADMINISTRATOR,
             enums.ChatMemberStatus.OWNER,
         ]
-    except Exception:
-        raise StopPropagation
+    except errors.UserNotParticipant:
+        return False
 
 
 async def reload_admins(chat_id: int) -> list[int]:

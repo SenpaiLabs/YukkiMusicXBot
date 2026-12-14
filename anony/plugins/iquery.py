@@ -3,6 +3,8 @@
 # This file is part of AnonXMusic
 
 
+from html import escape
+
 from py_yt import VideosSearch
 from pyrogram import types
 
@@ -22,21 +24,24 @@ async def inline_query_handler(_, query: types.InlineQuery):
 
         answers = []
         for video in results:
-            title = video.get("title", "Unknown Title").title()
+            title = (video.get("title") or "Unknown Title").title()
             duration = video.get("duration", "N/A")
-            views = video.get("viewCount", {}).get("short", "N/A")
-            thumbnail = video.get("thumbnails", [{}])[0].get("url", "").split("?")[0]
-            channel = video.get("channel", {}).get("name", "Unknown Channel")
-            channellink = video.get("channel", {}).get("link", "https://youtube.com")
+            views = (video.get("viewCount") or {}).get("short", "N/A")
+            thumbnail = ((video.get("thumbnails") or [{}])[0].get("url") or "").split("?")[0]
+            if not thumbnail:
+                continue
+            ch = video.get("channel") or {}
+            channel = ch.get("name", "Unknown Channel")
+            channellink = ch.get("link", "https://youtube.com")
             link = video.get("link", "https://youtube.com")
             published = video.get("publishedTime", "N/A")
 
             description = f"{views} | {duration} | {channel} | {published}"
             caption = (
-                f"<b>Title:</b> <a href='{link}'>{title[:250]}</a>\n\n"
+                f"<b>Title:</b> <a href='{link}'>{escape(title[:250])}</a>\n\n"
                 f"<b>Duration:</b> {duration}\n"
                 f"<b>Views:</b> <code>{views}</code>\n"
-                f"<b>Channel:</b> <a href='{channellink}'>{channel}</a>\n"
+                f"<b>Channel:</b> <a href='{channellink}'>{escape(channel)}</a>\n"
                 f"<b>Published:</b> {published}\n\n"
                 f"<u><i>Fetched by {app.name}</i></u>"
             )

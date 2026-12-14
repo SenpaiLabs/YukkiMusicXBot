@@ -10,7 +10,7 @@ import sys
 import uuid
 import traceback
 from html import escape
-from typing import Any, Optional, Tuple
+from typing import Any, Optional
 
 from pyrogram import filters, types
 
@@ -28,7 +28,7 @@ async def eval_handler(_, message: types.Message):
     code = message.text.split(None, 1)[1]
     out_buf = io.StringIO()
 
-    async def _eval_code() -> Tuple[str, Optional[str]]:
+    async def _eval_code() -> Optional[str]:
         async def send(*args: Any, **kwargs: Any) -> types.Message:
             return await message.reply_text(*args, **kwargs)
 
@@ -58,19 +58,15 @@ async def eval_handler(_, message: types.Message):
         }
 
         try:
-            result = await meval(code, globals(), **eval_vars)
-            return "", result
+            return await meval(code, globals(), **eval_vars)
         except Exception as e:
             tb = traceback.extract_tb(e.__traceback__)
             snippet_tb = next(
                 (i for i, f in enumerate(tb) if f.filename == "<meval>"), -1
             )
-            formatted_tb = format_exception(
-                e, tb[snippet_tb:] if snippet_tb != -1 else tb
-            )
-            return message.lang["eval_error"], formatted_tb
+            return format_exception(e, tb[snippet_tb:] if snippet_tb != -1 else tb)
 
-    _, result = await _eval_code()
+    result = await _eval_code()
 
     if result is not None or not out_buf.getvalue():
         print(result, file=out_buf)
