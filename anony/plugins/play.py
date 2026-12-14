@@ -3,6 +3,8 @@
 # This file is part of AnonXMusic
 
 
+from html import escape
+
 from pyrogram import filters, types
 
 from anony import anon, app, config, db, lang, queue, tg, yt
@@ -13,7 +15,7 @@ from anony.helpers._play import checkUB
 async def queue_playlist(chat_id: int, tracks: list, _lang: dict) -> None:
     if not tracks:
         return
-    lines = "".join(f"<b>{queue.add(chat_id, t)}.</b> {t.title}\n" for t in tracks)
+    lines = "".join(f"<b>{queue.add(chat_id, t)}.</b> {escape(t.title)}\n" for t in tracks)
     body = f"<blockquote expandable>{lines[:1925]}</blockquote>"
     await app.send_message(
         chat_id=chat_id,
@@ -99,7 +101,7 @@ async def play_hndlr(
                 m.lang["play_queued"].format(
                     position or 1,
                     file.url,
-                    file.title,
+                    escape(file.title),
                     file.duration,
                     m.from_user.mention,
                 ),

@@ -74,10 +74,13 @@ class YouTube:
             for url in urls:
                 name = url.split("/")[-1]
                 link = "https://batbin.me/raw/" + name
-                async with session.get(link) as resp:
-                    resp.raise_for_status()
-                    with open(f"{self.cookie_dir}/{name}.txt", "wb") as fw:
-                        fw.write(await resp.read())
+                try:
+                    async with session.get(link) as resp:
+                        resp.raise_for_status()
+                        with open(f"{self.cookie_dir}/{name}.txt", "wb") as fw:
+                            fw.write(await resp.read())
+                except (aiohttp.ClientError, TimeoutError) as ex:
+                    logger.warning("Cookie %s not saved: %s", name, ex)
         logger.info(f"Cookies saved in {self.cookie_dir}.")
 
     def valid(self, url: str) -> bool:
@@ -118,11 +121,11 @@ class YouTube:
                     continue
                 track = Track(
                     id=data.get("id"),
-                    channel_name=data.get("channel", {}).get("name", ""),
+                    channel_name=(data.get("channel") or {}).get("name", ""),
                     duration=data.get("duration"),
                     duration_sec=utils.to_seconds(data.get("duration")),
-                    title=data.get("title")[:25],
-                    thumbnail=data.get("thumbnails")[-1].get("url").split("?")[0],
+                    title=(data.get("title") or "Unknown")[:25],
+                    thumbnail=((data.get("thumbnails") or [{}])[-1].get("url") or "").split("?")[0],
                     url=data.get("link").split("&list=")[0],
                     user=user,
                     view_count="",

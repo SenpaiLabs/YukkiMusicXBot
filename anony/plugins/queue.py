@@ -3,6 +3,8 @@
 # This file is part of AnonXMusic
 
 
+from html import escape
+
 from pyrogram import filters, types
 
 from anony import app, config, db, lang, queue, thumb
@@ -28,14 +30,14 @@ async def _queue_func(_, m: types.Message):
     ) if config.THUMB_GEN else None
     _text = m.lang["queue_curr"].format(
         _media.url,
-        _media.title[:50],
+        escape(_media.title[:50]),
         _media.duration,
         _media.user,
     )
 
     if _queue:
         items = "".join(
-            m.lang["queue_item"].format(i, media.title, media.duration)
+            m.lang["queue_item"].format(i, escape(media.title), media.duration)
             for i, media in enumerate(_queue[:14], start=2)
         )
         _text += f"<blockquote expandable>{items}</blockquote>"

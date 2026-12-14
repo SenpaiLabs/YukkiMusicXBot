@@ -5,6 +5,7 @@
 
 import asyncio
 from contextlib import suppress
+from html import escape
 
 from ntgcalls import (ConnectionNotFound, TelegramServerError,
                       RTMPStreamingUnsupported, ConnectionError,
@@ -72,15 +73,15 @@ class TgCall(PyTgCalls):
                 queue.add_history(chat_id, media.id)
         client = await db.get_assistant(chat_id)
         _lang = await lang.get_lang(chat_id)
+        if not media.file_path:
+            await message.edit_text(_lang["error_no_file"].format(config.SUPPORT_CHAT))
+            return await self.play_next(chat_id)
+
         _thumb = (
             await thumb.generate(media)
             if isinstance(media, Track)
             else config.DEFAULT_THUMB
         ) if config.THUMB_GEN else None
-
-        if not media.file_path:
-            await message.edit_text(_lang["error_no_file"].format(config.SUPPORT_CHAT))
-            return await self.play_next(chat_id)
 
         stream = types.MediaStream(
             media_path=media.file_path,
@@ -106,7 +107,7 @@ class TgCall(PyTgCalls):
                 await db.add_call(chat_id)
                 text = _lang["play_media"].format(
                     media.url,
-                    media.title,
+                    escape(media.title),
                     media.duration,
                     media.user,
                 )

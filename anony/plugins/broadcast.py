@@ -52,6 +52,8 @@ async def _broadcast(_, message: types.Message):
                 except Exception as ex:
                     failed.append(f"{chat} - {ex}\n")
                     break
+            else:
+                failed.append(f"{chat} - FloodWait\n")
 
     text = message.lang["gcast_end"].format(count, ucount)
     if failed:

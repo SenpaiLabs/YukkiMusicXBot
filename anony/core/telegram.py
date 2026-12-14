@@ -25,8 +25,9 @@ class Telegram:
         return any([msg.video, msg.audio, msg.document, msg.voice])
 
     async def cancel(self, query: types.CallbackQuery):
-        event = self.events.get(query.message.id)
-        task = self.active_tasks.pop(query.message.id, None)
+        key = (query.message.chat.id, query.message.id)
+        event = self.events.get(key)
+        task = self.active_tasks.pop(key, None)
         if event:
             event.set()
 
@@ -40,7 +41,7 @@ class Telegram:
             await query.answer(query.lang["dl_not_found"], show_alert=True)
 
     async def download(self, msg: types.Message, sent: types.Message) -> Media | None:
-        msg_id = sent.id
+        msg_id = (sent.chat.id, sent.id)
         event = asyncio.Event()
         self.events[msg_id] = event
         self.last_edit[msg_id] = 0
@@ -99,7 +100,6 @@ class Telegram:
                 )
                 self.active_tasks[msg_id] = task
                 await task
-                if file_id in self.active: self.active.remove(file_id)
                 self.active_tasks.pop(msg_id, None)
                 await sent.edit_text(
                     sent.lang["dl_complete"].format(round(time.time() - start_time, 2))
